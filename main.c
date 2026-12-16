@@ -167,10 +167,10 @@ static int play_file(const char *path) {
     memset(&arg, 0, sizeof(arg));
     arg.mp3StreamStart = start;
     arg.mp3StreamEnd = size;
-    arg.mp3Buf = mp3_buf;
+    arg.mp3Buf = (unsigned char *)mp3_buf;
     arg.mp3BufSize = sizeof(mp3_buf);
-    arg.mp3PcmBuf = pcm_buf;
-    arg.mp3PcmBufSize = sizeof(pcm_buf);
+    arg.pcmBuf = (unsigned char *)pcm_buf;
+    arg.pcmBufSize = sizeof(pcm_buf);
 
     int h = sceMp3ReserveMp3Handle(&arg);
     if (h < 0) { sceIoClose(fd); sceKernelDelayThread(300000); return 1; }
@@ -330,7 +330,7 @@ static void draw(void) {
             pspDebugScreenSetTextColor(0xFF0000FF);
             row(LIST_ROW + i, "Nenhuma musica .mp3 nesta pasta. Aperte SELECT.");
         } else {
-            row(LIST_ROW + i, "");
+            row(LIST_ROW + i, "%s", "");
         }
     }
 
@@ -373,6 +373,7 @@ int main(int argc, char *argv[]) {
 
     sceUtilityLoadModule(PSP_MODULE_AV_AVCODEC);
     sceUtilityLoadModule(PSP_MODULE_AV_MP3);
+    sceMp3InitResource();
 
     sceCtrlSetSamplingCycle(0);
     sceCtrlSetSamplingMode(PSP_CTRL_MODE_ANALOG);
