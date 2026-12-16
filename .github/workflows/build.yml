@@ -1,0 +1,25 @@
+name: Compilar EBOOT PSP
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: pspdev/pspdev:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar
+        run: make
+
+      - name: Montar pasta pronta para o PPSSPP
+        run: |
+          mkdir -p dist/PSP/GAME/MP3Player
+          cp EBOOT.PBP dist/PSP/GAME/MP3Player/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MP3Player-PSP
+          path: dist
